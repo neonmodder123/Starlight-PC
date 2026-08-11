@@ -44,6 +44,7 @@ impl AssetSource for EmbeddedAssets {
             "icons/library.svg" => Some(include_bytes!("../../assets/icons/library.svg")),
             "icons/download.svg" => Some(include_bytes!("../../assets/icons/download.svg")),
             "icons/starlight.svg" => Some(include_bytes!("../../assets/icons/starlight.svg")),
+            "icons/mario64.png" => Some(include_bytes!("../../assets/icons/mario64.png")),
             _ => None,
         };
         if let Some(b) = bytes {

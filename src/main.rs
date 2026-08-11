@@ -86,6 +86,28 @@ fn launch_profile_by_id(profile_id: String) {
     }
 }
 
+fn optional_window_icon() -> Option<std::sync::Arc<image::RgbaImage>> {
+    use backend::services::core_service::AppWindowIcon;
+    let settings = backend::services::core_service::get_settings().ok()?;
+    if settings.app_icon != AppWindowIcon::Mario64 {
+        return None;
+    }
+    let bytes = ui::icon::EmbeddedAssets
+        .load("icons/mario64.png")
+        .ok()
+        .flatten()?;
+    match image::load_from_memory(&bytes) {
+        Ok(decoded) => {
+            log::info!("using the Mario 64 icon as the window icon");
+            Some(std::sync::Arc::new(decoded.to_rgba8()))
+        }
+        Err(e) => {
+            log::warn!("failed to decode the Mario 64 window icon: {e}");
+            None
+        }
+    }
+}
+
 fn main() {
     init_logging();
     log::info!("starlight {} starting", env!("CARGO_PKG_VERSION"));
@@ -165,6 +187,7 @@ fn main() {
                 // settings sidebars crowd the content off-screen.
                 window_min_size: Some(size(px(820.0), px(600.0))),
                 app_id: Some("starlight".into()),
+                icon: optional_window_icon(),
                 // GPUI defaults to server-side decorations. On Windows and
                 // macOS that's what we want — `title_bar_options` makes the
                 // native titlebar transparent and we draw into it. On Linux

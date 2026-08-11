@@ -15,7 +15,7 @@ use crate::backend::events::{self, BackendEvent};
 use crate::backend::services::core_service::LinuxRunnerKind;
 use crate::backend::services::{
     bepinex_service::{self, BepInExTargetType},
-    core_service::{self, AppSettingsPatch, GamePlatform},
+    core_service::{self, AppSettingsPatch, AppWindowIcon, GamePlatform},
     finder_service,
 };
 use crate::settings as app_settings;
@@ -200,6 +200,20 @@ fn patch_show_stars_background(value: bool, cx: &mut App) {
     );
     // The stars layer lives in the workspace, which doesn't observe settings.
     cx.refresh_windows();
+}
+
+fn patch_app_icon(value: SharedString, cx: &mut App) {
+    let choice = match value.as_ref() {
+        "mario64" => AppWindowIcon::Mario64,
+        _ => AppWindowIcon::Starlight,
+    };
+    app_settings::update(
+        cx,
+        AppSettingsPatch {
+            app_icon: Some(choice),
+            ..Default::default()
+        },
+    );
 }
 
 fn patch_bepinex_url_x64(value: SharedString, cx: &mut App) {
@@ -693,6 +707,24 @@ impl Render for SettingsView {
                     ),
                 )
                 .description("Show the slowly drifting starfield behind pages."),
+                SettingItem::new(
+                    "App icon",
+                    SettingField::dropdown(
+                        vec![
+                            ("starlight".into(), "Starlight (default)".into()),
+                            ("mario64".into(), "Mario 64".into()),
+                        ],
+                        |cx| match app_settings::get(cx).app_icon {
+                            AppWindowIcon::Mario64 => "mario64".into(),
+                            AppWindowIcon::Starlight => "starlight".into(),
+                        },
+                        patch_app_icon,
+                    ),
+                )
+                .disabled(cfg!(not(target_os = "linux")))
+                .description(
+                    "Sorry, custom icons are only available with Linux",
+                ),
             ]));
 
         let bepinex_page = SettingPage::new("BepInEx").groups(vec![

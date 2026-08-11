@@ -78,6 +78,14 @@ fn default_theme_name() -> String {
     "Starlight".to_string()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum AppWindowIcon {
+    #[default]
+    Starlight,
+    Mario64,
+}
+
 #[derive(Default, Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LinuxRunnerKind {
@@ -123,6 +131,8 @@ pub struct AppSettings {
     pub theme_name: String,
     #[serde(default = "default_true")]
     pub show_stars_background: bool,
+    #[serde(default)]
+    pub app_icon: AppWindowIcon,
     /// Width the user dragged the sidebar to; drives icon mode when small.
     #[serde(default = "default_sidebar_width")]
     pub sidebar_width: f32,
@@ -149,6 +159,7 @@ impl Default for AppSettings {
             linux_proton_use_steam_run: true,
             theme_name: default_theme_name(),
             show_stars_background: true,
+            app_icon: AppWindowIcon::Starlight,
             sidebar_width: default_sidebar_width(),
         }
     }
@@ -174,6 +185,7 @@ pub struct AppSettingsPatch {
     pub linux_proton_use_steam_run: Option<bool>,
     pub theme_name: Option<String>,
     pub show_stars_background: Option<bool>,
+    pub app_icon: Option<AppWindowIcon>,
     pub sidebar_width: Option<f32>,
 }
 
@@ -363,6 +375,9 @@ pub fn update_settings(patch: AppSettingsPatch) -> AppResult<AppSettings> {
     }
     if let Some(value) = patch.show_stars_background {
         settings.show_stars_background = value;
+    }
+    if let Some(value) = patch.app_icon {
+        settings.app_icon = value;
     }
     if let Some(value) = patch.sidebar_width {
         settings.sidebar_width = value;
